@@ -641,12 +641,14 @@ body {
 
 /* cuadrícula de archivos */
 .file-grid  { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 20px; }
-.file-item  { position:relative; border-radius:14px; overflow:hidden; aspect-ratio:1; cursor:pointer; background:rgba(255,255,255,.7); border:1px solid rgba(255,255,255,.88); box-shadow:0 3px 12px rgba(160,185,210,.15); }
-.file-thumb { width:100%; height:100%; object-fit:cover; }
+.file-item  { position:relative; border-radius:14px; overflow:hidden; cursor:pointer; background:rgba(255,255,255,.7); border:1px solid rgba(255,255,255,.88); box-shadow:0 3px 12px rgba(160,185,210,.15); display:flex; flex-direction:column; }
+.file-thumb-wrap { aspect-ratio:1; position:relative; overflow:hidden; flex-shrink:0; }
+.file-thumb { width:100%; height:100%; object-fit:cover; display:block; }
 .file-ic    { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
 .file-ic-lbl { font-size:9px; font-weight:700; text-align:center; padding:0 4px; line-height:1.2; color:var(--tl); }
-.file-overlay { position:absolute; bottom:0; left:0; right:0; padding:5px 6px; background:linear-gradient(transparent,rgba(0,0,0,.45)); }
-.file-name  { font-size:8px; font-weight:700; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+.file-caption { padding:6px 7px 7px; display:flex; align-items:center; gap:3px; background:rgba(255,255,255,.92); border-top:1px solid rgba(160,185,210,.12); }
+.file-name  { font-size:10px; font-weight:700; color:var(--tx); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; cursor:pointer; }
+.file-edit-btn { width:20px; height:20px; border-radius:6px; border:none; background:none; cursor:pointer; font-size:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--tll); padding:0; }
 .file-del   { position:absolute; top:5px; right:5px; width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,.9); border:none; cursor:pointer; font-size:10px; display:flex; align-items:center; justify-content:center; color:#c03030; }
 
 /* ── LIGHTBOX ── */
@@ -991,6 +993,7 @@ body {
       <button class="tab on" onclick="setFinTab('inv',this)">Facturas</button>
       <button class="tab"    onclick="setFinTab('exp',this)">Gastos</button>
       <button class="tab"    onclick="setFinTab('adj',this)">📎 Adjuntos</button>
+      <button class="tab"    onclick="setFinTab('inv2',this)">📈 Inversiones</button>
     </div>
     <div class="sp" style="padding-top:0;">
       <div class="seclb" id="fin-lb">Facturas</div>
@@ -2375,10 +2378,41 @@ async function renderFin() {
                    .reduce(function (a, i) { return a + calcInvTotals(i).total; }, 0);
   var exp    = exps.reduce(function (a, e) { return a + Number(e.amount); }, 0);
   var profit = rev - exp;
+  var retPct     = Number(localStorage.getItem('lib_retention_pct') || 30);
+  var weeklyRet  = Number(localStorage.getItem('lib_weekly_return') || 0);
+  var retained   = profit > 0 ? profit * retPct / 100 : 0;
+  var available  = profit > 0 ? profit - retained : profit;
+  var retUpdated = retained * (1 + weeklyRet / 100);
+  var marginPct  = rev > 0 ? Math.round(profit / rev * 100) : 0;
+  var wRetSign   = weeklyRet >= 0 ? '+' : '';
+  var wRetColor  = weeklyRet > 0 ? '#1a6040' : weeklyRet < 0 ? '#b03030' : 'var(--tll)';
+  var wRetBg     = weeklyRet > 0 ? 'rgba(26,128,80,.09)' : weeklyRet < 0 ? 'rgba(176,48,48,.09)' : 'rgba(160,185,210,.12)';
+  var wRetArrow  = weeklyRet > 0 ? '↑' : weeklyRet < 0 ? '↓' : '→';
   document.getElementById('fin-sum').innerHTML =
     '<div class="card fcard mint-bg"><div class="fl">Ingresos</div><div class="fv">$' + fmtN(rev) + '</div><div class="fc">Con ITBMS</div></div>' +
     '<div class="card fcard peach-bg"><div class="fl">Gastos</div><div class="fv">$' + fmtN(exp) + '</div><div class="fc">Total</div></div>' +
-    '<div class="card fcard yel-bg"><div class="fl">Ganancia</div><div class="fv">$' + fmtN(profit) + '</div><div class="fc">' + (rev > 0 ? Math.round(profit / rev * 100) : 0) + '% margen</div></div>';
+    '<div class="card fcard yel-bg" style="grid-column:1/-1;text-align:left;padding:14px 16px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
+        '<div><div class="fl" style="text-align:left;">Ganancia Neta</div><div class="fv" style="font-size:26px;line-height:1.1;">$' + fmtN(profit) + '</div></div>' +
+        '<button onclick="editLibertexSettings()" style="font-size:10px;font-weight:700;padding:5px 10px;border-radius:10px;border:1px solid rgba(160,185,210,.25);background:rgba(255,255,255,.5);cursor:pointer;color:var(--tl);white-space:nowrap;">⚙️ Ajustar</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">' +
+        '<div style="padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7);">' +
+          '<div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--tll);margin-bottom:3px;">En Libertex (' + retPct + '%)</div>' +
+          '<div style="font-size:16px;font-weight:900;color:var(--tx);">$' + fmtN(retained) + '</div>' +
+          '<div style="font-size:9px;color:var(--tll);margin-top:2px;">Val. actualizado: $' + fmtN(retUpdated) + '</div>' +
+        '</div>' +
+        '<div style="padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7);">' +
+          '<div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--tll);margin-bottom:3px;">Disponible</div>' +
+          '<div style="font-size:16px;font-weight:900;color:var(--tx);">$' + fmtN(available) + '</div>' +
+          '<div style="font-size:9px;color:var(--tll);margin-top:2px;">Para dividendos</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+        '<span style="font-size:9px;font-weight:800;padding:4px 10px;border-radius:9px;background:' + wRetBg + ';color:' + wRetColor + ';">Rendimiento Semanal: ' + wRetSign + weeklyRet + '% ' + wRetArrow + '</span>' +
+        '<span style="font-size:9px;font-weight:600;color:var(--tll);">' + marginPct + '% margen neto</span>' +
+      '</div>' +
+    '</div>';
   // FIX: pasar datos ya cargados para no hacer doble fetch
   await renderChart(invs, exps);
   renderFinList();
@@ -2484,6 +2518,8 @@ async function renderFinList() {
             '<div class="eamt">-$' + fmtM(ex.amount) + '</div>' +
             '<button class="edel" onclick="delExp(\'' + ex.id + '\')">' + IC.trash + '</button></div>';
         }).join('');
+  } else if (FT === 'inv2') {
+    renderInversiones();
   } else {
     renderAttachments();
   }
@@ -2497,6 +2533,7 @@ function setFinTab(t, btn) {
 function openFinMenu() {
   if (FT === 'inv') openModal('invoice');
   else if (FT === 'exp') openModal('expense');
+  else if (FT === 'inv2') editLibertexSettings();
   else triggerAdjUpload();
 }
 
@@ -2585,6 +2622,87 @@ async function saveAdj(file) {
   reader.readAsDataURL(file);
 }
 async function delAdj(id, e) { e.stopPropagation(); await GD('attachments', id); renderFinList(); showToast('Adjunto eliminado'); }
+
+// ── Inversiones / Libertex ─────────────────────────────────
+function renderInversiones() {
+  document.getElementById('fin-lb').textContent = 'Inversiones';
+  var retPct    = Number(localStorage.getItem('lib_retention_pct') || 30);
+  var weeklyRet = Number(localStorage.getItem('lib_weekly_return') || 0);
+  var invs = window._lastInvs || [], exps = window._lastExps || [];
+  var rev    = invs.filter(function (i) { return i.status === 'paid'; })
+                   .reduce(function (a, i) { return a + calcInvTotals(i).total; }, 0);
+  var exp    = exps.reduce(function (a, e) { return a + Number(e.amount); }, 0);
+  var profit = rev - exp;
+  var retained   = profit > 0 ? profit * retPct / 100 : 0;
+  var available  = profit > 0 ? profit - retained : profit;
+  var retUpdated = retained * (1 + weeklyRet / 100);
+  var wRetSign   = weeklyRet >= 0 ? '+' : '';
+  var wRetColor  = weeklyRet > 0 ? '#1a6040' : weeklyRet < 0 ? '#b03030' : 'var(--tll)';
+  var wRetBg     = weeklyRet > 0 ? 'rgba(26,128,80,.09)' : weeklyRet < 0 ? 'rgba(176,48,48,.09)' : 'rgba(160,185,210,.12)';
+  var wRetArrow  = weeklyRet > 0 ? '↑' : weeklyRet < 0 ? '↓' : '→';
+  document.getElementById('fin-list').innerHTML =
+    '<div class="card" style="margin:0 0 12px;padding:18px 16px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">' +
+        '<div><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--tll);">Libertex</div>' +
+        '<div style="font-size:22px;font-weight:900;color:var(--tx);">$' + fmtN(retained) + '</div></div>' +
+        '<span style="font-size:10px;font-weight:800;padding:5px 11px;border-radius:10px;background:' + wRetBg + ';color:' + wRetColor + ';">' + wRetSign + weeklyRet + '% ' + wRetArrow + '</span>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">' +
+        '<div style="padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid rgba(160,185,210,.15);">' +
+          '<div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--tll);margin-bottom:4px;">Retención</div>' +
+          '<div style="font-size:18px;font-weight:900;color:var(--tx);">' + retPct + '%</div>' +
+          '<div style="font-size:9px;color:var(--tll);">del profit neto</div>' +
+        '</div>' +
+        '<div style="padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid rgba(160,185,210,.15);">' +
+          '<div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--tll);margin-bottom:4px;">Val. Actualizado</div>' +
+          '<div style="font-size:18px;font-weight:900;color:var(--tx);">$' + fmtN(retUpdated) + '</div>' +
+          '<div style="font-size:9px;color:var(--tll);">con rendimiento</div>' +
+        '</div>' +
+        '<div style="padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid rgba(160,185,210,.15);">' +
+          '<div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--tll);margin-bottom:4px;">Disponible</div>' +
+          '<div style="font-size:18px;font-weight:900;color:var(--tx);">$' + fmtN(available) + '</div>' +
+          '<div style="font-size:9px;color:var(--tll);">para dividendos</div>' +
+        '</div>' +
+        '<div style="padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid rgba(160,185,210,.15);">' +
+          '<div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--tll);margin-bottom:4px;">Ganancia Base</div>' +
+          '<div style="font-size:18px;font-weight:900;color:var(--tx);">$' + fmtN(profit) + '</div>' +
+          '<div style="font-size:9px;color:var(--tll);">ingresos − gastos</div>' +
+        '</div>' +
+      '</div>' +
+      '<button onclick="editLibertexSettings()" style="width:100%;padding:11px;border-radius:12px;border:1px solid rgba(160,185,210,.2);background:var(--bg);cursor:pointer;font-size:12px;font-weight:800;font-family:\'DM Sans\',sans-serif;color:var(--tl);">⚙️ Ajustar parámetros Libertex</button>' +
+    '</div>';
+}
+
+function editLibertexSettings() {
+  var retPct    = localStorage.getItem('lib_retention_pct') || '30';
+  var weeklyRet = localStorage.getItem('lib_weekly_return') || '0';
+  var newRet    = prompt('% Retención en Libertex (del profit):', retPct);
+  if (newRet === null) return;
+  var newWeek   = prompt('% Rendimiento semanal Libertex (negativo si pérdida):', weeklyRet);
+  if (newWeek === null) return;
+  var r = parseFloat(newRet), w = parseFloat(newWeek);
+  if (isNaN(r) || r < 0 || r > 100) { showToast('% inválido (0-100)'); return; }
+  if (isNaN(w)) { showToast('Rendimiento inválido'); return; }
+  localStorage.setItem('lib_retention_pct', String(r));
+  localStorage.setItem('lib_weekly_return', String(w));
+  showToast('Parámetros actualizados ✓');
+  renderFin();
+}
+
+// ── Renombrar archivo en Archive ──────────────────────────
+async function renameArchFile(id, currentName, e) {
+  e.stopPropagation();
+  var newName = prompt('Nuevo nombre de archivo:', currentName);
+  if (!newName || !newName.trim() || newName.trim() === currentName) return;
+  try {
+    await window._fbUpdate('arch-files', id, { name: newName.trim() });
+    showToast('Renombrado ✓');
+    renderFolderFiles();
+  } catch (err) {
+    console.error('renameArchFile error:', err);
+    showToast('Error al renombrar');
+  }
+}
 
 // ── Items de factura (editor) ─────────────────────────────
 // FIX: _invItems inicializado como array vacío; se llena solo en getForm('invoice')
@@ -3078,20 +3196,19 @@ async function renderFolderFiles() {
     var isImg  = a.mime && a.mime.startsWith('image/');
     var isPdf  = a.mime === 'application/pdf';
     var aType  = isImg ? 'img' : isPdf ? 'pdf' : 'other';
-    // FIX: prefijo '_arch_' para evitar colisiones con otras secciones
     var aKey   = '_arch_' + a.id;
     window[aKey] = { dataUrl: a.dataUrl, name: a.name || 'Archivo', type: aType };
-    html += '<div class="file-item" onclick="openLBFromKey(\'' + aKey + '\')">';
-    if (isImg)       html += '<img class="file-thumb" src="' + a.dataUrl + '" alt="' + esc(a.name) + '">';
-    else if (isPdf)  html += '<div class="file-ic" style="background:rgba(220,60,60,.06);">' +
-      '<svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" style="color:#c03030;"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg>' +
-      '<span class="file-ic-lbl">PDF</span></div>';
-    else             html += '<div class="file-ic" style="background:rgba(58,143,201,.06);">' +
-      '<svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" style="color:var(--a1);"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg>' +
-      '<span class="file-ic-lbl">' + esc((a.name || '').split('.').pop().toUpperCase()) + '</span></div>';
-    html += '<div class="file-overlay"><span class="file-name">' + esc(a.name) + '</span></div>';
-    html += '<button class="file-del" onclick="delArchFile(\'' + a.id + '\',event)">✕</button>';
-    html += '</div>';
+    var thumbInner = '';
+    if (isImg)      thumbInner = '<img class="file-thumb" src="' + a.dataUrl + '" alt="' + esc(a.name) + '">';
+    else if (isPdf) thumbInner = '<div class="file-ic" style="background:rgba(220,60,60,.06);"><svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" style="color:#c03030;"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg><span class="file-ic-lbl">PDF</span></div>';
+    else            thumbInner = '<div class="file-ic" style="background:rgba(58,143,201,.06);"><svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24" style="color:var(--a1);"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z"/></svg><span class="file-ic-lbl">' + esc((a.name || '').split('.').pop().toUpperCase()) + '</span></div>';
+    html += '<div class="file-item">';
+    html += '<div class="file-thumb-wrap" onclick="openLBFromKey(\'' + aKey + '\')">' + thumbInner;
+    html += '<button class="file-del" onclick="delArchFile(\'' + a.id + '\',event)">✕</button></div>';
+    html += '<div class="file-caption">';
+    html += '<span class="file-name" onclick="openLBFromKey(\'' + aKey + '\')">' + esc(a.name) + '</span>';
+    html += '<button class="file-edit-btn" onclick="renameArchFile(\'' + a.id + '\',\'' + esc(a.name).replace(/'/g,'\\\'') + '\',event)" title="Renombrar">✏️</button>';
+    html += '</div></div>';
   }
   grid.innerHTML = html;
 }
