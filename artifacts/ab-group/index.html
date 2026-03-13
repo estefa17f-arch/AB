@@ -1723,7 +1723,7 @@ async function renderProjects() {
   try {
     const projects = await GA('projects');
     const html = projects.map(p => `
-      <div class="proj-book" onclick="openProjDetail('${p.id}')" style="background:linear-gradient(135deg,${p.spineColor || 'var(--a1)'},${p.spineCo​lor2 || 'var(--a2)'});">
+      <div class="proj-book" onclick="openProjDetail('${p.id}')" style="background:linear-gradient(135deg,${p.spineColor || 'var(--a1)'},${p.spineColor2 || 'var(--a2)'});">
         <div class="pb-spine" style="background:linear-gradient(90deg,${p.spineColor || 'var(--a1)'},${p.spinColor2 || 'var(--a2)'});"></div>
         <div class="pb-body">
           <div class="pb-icon">${p.icon || '����'}</div>
