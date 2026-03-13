@@ -3577,16 +3577,86 @@ async function delNoteDet(id) { await GD('notes',  id); closeM(); renderNotes();
 
 // ── TEMAS ─────────────────────────────────────────────────
 var THEMES = {
-  aurora:         { label:'Aurora',        tag:'Predeterminado', desc:'Multicolor vibrante', icon:'🌈', primary:'#3a8fc9', secondary:'#8860c8', primaryMid:'#5fa8d3',
-    vars:{'--a1':'#3a8fc9','--a2':'#8860c8','--a1m':'#5fa8d3','--bg':'#edf2f7','--sf':'rgba(255,255,255,.85)','--sd':'rgba(160,185,210,.45)','--sl':'rgba(255,255,255,.92)','--app-bg':'linear-gradient(160deg,#e4f2ff 0%,#ede8ff 45%,#e4fff5 100%)','--nav-active':'linear-gradient(135deg,#3a8fc9,#8860c8)','--fab-bg':'linear-gradient(135deg,#3a8fc9,#8860c8)'} },
-  navy:           { label:'Navy Corp',     tag:'Corporativo',    desc:'Azul marino profundo', icon:'🏢', primary:'#1B3A5C', secondary:'#1B3A5C', primaryMid:'#2e5f8a',
-    vars:{'--a1':'#1B3A5C','--a2':'#1B3A5C','--a1m':'#2e5f8a','--bg':'#f4f6f9','--sf':'rgba(255,255,255,.95)','--sd':'rgba(27,58,92,.12)','--sl':'rgba(255,255,255,.98)','--app-bg':'#ffffff','--nav-active':'linear-gradient(135deg,#1B3A5C,#2e5f8a)','--fab-bg':'linear-gradient(135deg,#1B3A5C,#2e5f8a)'} },
-  'pastel-green': { label:'Pastel Green',  tag:'Moderno',        desc:'Verde pastel suave', icon:'🌿', primary:'#4CAF82', secondary:'#3d9e72', primaryMid:'#6ec49a',
-    vars:{'--a1':'#4CAF82','--a2':'#3d9e72','--a1m':'#6ec49a','--bg':'#f3faf6','--sf':'rgba(255,255,255,.95)','--sd':'rgba(76,175,130,.13)','--sl':'rgba(255,255,255,.98)','--app-bg':'#ffffff','--nav-active':'linear-gradient(135deg,#4CAF82,#3d9e72)','--fab-bg':'linear-gradient(135deg,#4CAF82,#3d9e72)'} },
-  'soft-blue':    { label:'Soft Blue',     tag:'Tecnológico',    desc:'Azul claro moderno', icon:'💠', primary:'#3B82F6', secondary:'#2563EB', primaryMid:'#60a5fa',
-    vars:{'--a1':'#3B82F6','--a2':'#2563EB','--a1m':'#60a5fa','--bg':'#f0f5ff','--sf':'rgba(255,255,255,.95)','--sd':'rgba(59,130,246,.12)','--sl':'rgba(255,255,255,.98)','--app-bg':'#ffffff','--nav-active':'linear-gradient(135deg,#3B82F6,#2563EB)','--fab-bg':'linear-gradient(135deg,#3B82F6,#2563EB)'} },
-  'elegant-gray': { label:'Elegant Gray',  tag:'Premium',        desc:'Gris refinado y sobrio', icon:'🩶', primary:'#4B5563', secondary:'#1F2937', primaryMid:'#6B7280',
-    vars:{'--a1':'#4B5563','--a2':'#1F2937','--a1m':'#6B7280','--bg':'#f3f4f6','--sf':'rgba(255,255,255,.95)','--sd':'rgba(75,85,99,.12)','--sl':'rgba(255,255,255,.98)','--app-bg':'#ffffff','--nav-active':'linear-gradient(135deg,#4B5563,#1F2937)','--fab-bg':'linear-gradient(135deg,#4B5563,#1F2937)'} }
+  aurora: { label:'Aurora', tag:'Predeterminado', desc:'Multicolor vibrante', icon:'🌈', primary:'#3a8fc9', secondary:'#8860c8', primaryMid:'#5fa8d3',
+    vars:{
+      '--a1':'#3a8fc9','--a2':'#8860c8','--a3':'#4cc98a','--a4':'#e8834a','--a5':'#c8a820',
+      '--a1m':'#5fa8d3','--a3m':'#6dd9a8',
+      '--tx':'#3d4a5c','--tl':'#6b7a8d','--tll':'#a0aec0',
+      '--bg':'#edf2f7','--sf':'rgba(255,255,255,.75)','--sd':'rgba(160,185,210,.45)','--sl':'rgba(255,255,255,.92)',
+      '--app-bg':'linear-gradient(160deg,#e4f2ff 0%,#ede8ff 45%,#e4fff5 100%)',
+      '--nav-active':'linear-gradient(135deg,#3a8fc9,#8860c8)','--fab-bg':'linear-gradient(135deg,#3a8fc9,#8860c8)',
+      '--c-green-bg':'#d0f0e2','--c-green-tx':'#1a6040',
+      '--c-blue-bg':'#cce5f5','--c-blue-tx':'#1a4a78',
+      '--c-peach-bg':'#fde0c8','--c-peach-tx':'#7a3820',
+      '--c-lav-bg':'#e2d4f5','--c-lav-tx':'#4a2880',
+      '--c-yel-bg':'#f6efc0','--c-yel-tx':'#6a5010',
+      '--c-pink-bg':'#f8d0e5','--c-pink-tx':'#7a1848'
+    }
+  },
+  navy: { label:'Navy Corp', tag:'Corporativo', desc:'Azul marino profundo', icon:'🏢', primary:'#1B3A5C', secondary:'#2e5f8a', primaryMid:'#2e5f8a',
+    vars:{
+      '--a1':'#1B3A5C','--a2':'#2e5f8a','--a3':'#2d7d9a','--a4':'#b06a3a','--a5':'#8a7535',
+      '--a1m':'#2e5f8a','--a3m':'#4a98b4',
+      '--tx':'#1a2636','--tl':'#3d5066','--tll':'#6b7a8d',
+      '--bg':'#f4f6f9','--sf':'rgba(255,255,255,.95)','--sd':'rgba(27,58,92,.12)','--sl':'rgba(255,255,255,.98)',
+      '--app-bg':'#ffffff',
+      '--nav-active':'linear-gradient(135deg,#1B3A5C,#2e5f8a)','--fab-bg':'linear-gradient(135deg,#1B3A5C,#2e5f8a)',
+      '--c-green-bg':'#d6ecdf','--c-green-tx':'#1a5038',
+      '--c-blue-bg':'#cfe0ef','--c-blue-tx':'#1a3a5c',
+      '--c-peach-bg':'#e8d8c4','--c-peach-tx':'#5c3a1e',
+      '--c-lav-bg':'#d8d4e8','--c-lav-tx':'#3a2860',
+      '--c-yel-bg':'#e8e2c4','--c-yel-tx':'#4a4010',
+      '--c-pink-bg':'#e8d0da','--c-pink-tx':'#5c1838'
+    }
+  },
+  'pastel-green': { label:'Pastel Green', tag:'Moderno', desc:'Verde pastel suave', icon:'🌿', primary:'#4CAF82', secondary:'#3d9e72', primaryMid:'#6ec49a',
+    vars:{
+      '--a1':'#4CAF82','--a2':'#3d9e72','--a3':'#4CAF82','--a4':'#d48a6e','--a5':'#b8a048',
+      '--a1m':'#6ec49a','--a3m':'#6ec49a',
+      '--tx':'#1a2e26','--tl':'#3a5248','--tll':'#6a8078',
+      '--bg':'#f3faf6','--sf':'rgba(255,255,255,.95)','--sd':'rgba(76,175,130,.13)','--sl':'rgba(255,255,255,.98)',
+      '--app-bg':'#ffffff',
+      '--nav-active':'linear-gradient(135deg,#4CAF82,#3d9e72)','--fab-bg':'linear-gradient(135deg,#4CAF82,#3d9e72)',
+      '--c-green-bg':'#d4f0e2','--c-green-tx':'#1a5038',
+      '--c-blue-bg':'#d4eaf5','--c-blue-tx':'#1a4060',
+      '--c-peach-bg':'#f5e0d0','--c-peach-tx':'#6a3020',
+      '--c-lav-bg':'#e0d8f0','--c-lav-tx':'#3a2868',
+      '--c-yel-bg':'#f2eccc','--c-yel-tx':'#5a4810',
+      '--c-pink-bg':'#f5d8e8','--c-pink-tx':'#6a1848'
+    }
+  },
+  'soft-blue': { label:'Soft Blue', tag:'Tecnológico', desc:'Azul claro moderno', icon:'💠', primary:'#3B82F6', secondary:'#2563EB', primaryMid:'#60a5fa',
+    vars:{
+      '--a1':'#3B82F6','--a2':'#2563EB','--a3':'#0EA5E9','--a4':'#f97316','--a5':'#eab308',
+      '--a1m':'#60a5fa','--a3m':'#38bdf8',
+      '--tx':'#0f172a','--tl':'#334155','--tll':'#64748b',
+      '--bg':'#f0f5ff','--sf':'rgba(255,255,255,.95)','--sd':'rgba(59,130,246,.12)','--sl':'rgba(255,255,255,.98)',
+      '--app-bg':'#ffffff',
+      '--nav-active':'linear-gradient(135deg,#3B82F6,#2563EB)','--fab-bg':'linear-gradient(135deg,#3B82F6,#2563EB)',
+      '--c-green-bg':'#d0f4e8','--c-green-tx':'#1a5040',
+      '--c-blue-bg':'#dbeafe','--c-blue-tx':'#1e40af',
+      '--c-peach-bg':'#ffe4d0','--c-peach-tx':'#7c3520',
+      '--c-lav-bg':'#ede9fe','--c-lav-tx':'#4c1d95',
+      '--c-yel-bg':'#fef9c3','--c-yel-tx':'#713f12',
+      '--c-pink-bg':'#fce7f3','--c-pink-tx':'#831843'
+    }
+  },
+  'elegant-gray': { label:'Elegant Gray', tag:'Premium', desc:'Gris refinado y sobrio', icon:'🩶', primary:'#4B5563', secondary:'#1F2937', primaryMid:'#6B7280',
+    vars:{
+      '--a1':'#4B5563','--a2':'#1F2937','--a3':'#6B7280','--a4':'#92776a','--a5':'#8b7e60',
+      '--a1m':'#6B7280','--a3m':'#9CA3AF',
+      '--tx':'#111827','--tl':'#374151','--tll':'#6B7280',
+      '--bg':'#f3f4f6','--sf':'rgba(255,255,255,.95)','--sd':'rgba(75,85,99,.12)','--sl':'rgba(255,255,255,.98)',
+      '--app-bg':'#ffffff',
+      '--nav-active':'linear-gradient(135deg,#4B5563,#1F2937)','--fab-bg':'linear-gradient(135deg,#4B5563,#1F2937)',
+      '--c-green-bg':'#d9f0e4','--c-green-tx':'#1a5038',
+      '--c-blue-bg':'#dce8f0','--c-blue-tx':'#1a3850',
+      '--c-peach-bg':'#eadfd8','--c-peach-tx':'#5a3828',
+      '--c-lav-bg':'#e4e0ec','--c-lav-tx':'#3a3058',
+      '--c-yel-bg':'#eeeadc','--c-yel-tx':'#48421a',
+      '--c-pink-bg':'#ecdae4','--c-pink-tx':'#501830'
+    }
+  }
 };
 
 var _activeTheme = localStorage.getItem('abg-theme') || 'aurora';
