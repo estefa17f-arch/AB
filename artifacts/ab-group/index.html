@@ -812,6 +812,11 @@ body {
   .cgrid     { max-width:460px; margin-left:auto; margin-right:auto; gap:4px; }
   .cday      { aspect-ratio:unset; height:44px; }
 }
+@media print {
+  #print-ov  { display:flex!important; position:static!important; }
+  #print-ov-bar { display:none!important; }
+  #print-frame  { height:100vh!important; }
+}
 </style>
 
 <div id="app">
@@ -986,9 +991,6 @@ body {
       </div>
     </div>
     <div class="fsum" id="fin-sum"></div>
-    <div style="padding:0 20px;margin-bottom:10px;flex-shrink:0;">
-      <div class="card chc" id="fin-chart"></div>
-    </div>
     <div class="tabs" style="flex-shrink:0;">
       <button class="tab on" onclick="setFinTab('inv',this)">Facturas</button>
       <button class="tab"    onclick="setFinTab('exp',this)">Gastos</button>
@@ -996,6 +998,9 @@ body {
       <button class="tab"    onclick="setFinTab('inv2',this)">📈 Inversiones</button>
     </div>
     <div class="sp" style="padding-top:0;">
+      <div style="padding:0 20px;margin-bottom:10px;">
+        <div class="card chc" id="fin-chart"></div>
+      </div>
       <div class="seclb" id="fin-lb">Facturas</div>
       <div id="fin-list"></div>
     </div>
@@ -1287,6 +1292,15 @@ body {
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- ══════════ PRINT OVERLAY ══════════ -->
+  <div id="print-ov" style="display:none;position:fixed;inset:0;z-index:9998;background:#f0f4f8;flex-direction:column;">
+    <div id="print-ov-bar" style="display:flex;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid #e0e8f0;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.08);">
+      <button onclick="printOvPrint()" style="flex:1;padding:11px 8px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#1a3a5c,#2e5f8a);color:#fff;font-family:'DM Sans',sans-serif;">🖨️ Imprimir / PDF</button>
+      <button onclick="printOvClose()" style="padding:11px 16px;border:1.5px solid rgba(26,58,92,.2);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;background:#fff;font-family:'DM Sans',sans-serif;">✕ Cerrar</button>
+    </div>
+    <iframe id="print-frame" style="flex:1;border:none;width:100%;background:#fff;"></iframe>
   </div>
 
   <!-- ══════════ TOAST ══════════ -->
@@ -3736,64 +3750,64 @@ var THEMES = {
     vars:{
       '--a1':'#1B3A5C','--a2':'#2e5f8a','--a3':'#2d7d9a','--a4':'#b06a3a','--a5':'#8a7535',
       '--a1m':'#2e5f8a','--a3m':'#4a98b4',
-      '--tx':'#1a2636','--tl':'#3d5066','--tll':'#6b7a8d',
-      '--bg':'#f4f6f9','--sf':'rgba(255,255,255,.95)','--sd':'rgba(27,58,92,.12)','--sl':'rgba(255,255,255,.98)',
-      '--app-bg':'#ffffff',
+      '--tx':'#1a2636','--tl':'#3d5066','--tll':'#7a90a8',
+      '--bg':'#d8e8f4','--sf':'rgba(255,255,255,.82)','--sd':'rgba(27,58,92,.18)','--sl':'rgba(255,255,255,.95)',
+      '--app-bg':'linear-gradient(160deg,#c8dff0 0%,#d5e8f5 100%)',
       '--nav-active':'linear-gradient(135deg,#1B3A5C,#2e5f8a)','--fab-bg':'linear-gradient(135deg,#1B3A5C,#2e5f8a)',
-      '--c-green-bg':'#d6ecdf','--c-green-tx':'#1a5038',
-      '--c-blue-bg':'#cfe0ef','--c-blue-tx':'#1a3a5c',
-      '--c-peach-bg':'#e8d8c4','--c-peach-tx':'#5c3a1e',
-      '--c-lav-bg':'#d8d4e8','--c-lav-tx':'#3a2860',
-      '--c-yel-bg':'#e8e2c4','--c-yel-tx':'#4a4010',
-      '--c-pink-bg':'#e8d0da','--c-pink-tx':'#5c1838'
+      '--c-green-bg':'#1a4a36','--c-green-tx':'#ffffff',
+      '--c-blue-bg':'#1B3A5C','--c-blue-tx':'#ffffff',
+      '--c-peach-bg':'#2e5f8a','--c-peach-tx':'#ffffff',
+      '--c-lav-bg':'#1e3d6e','--c-lav-tx':'#ffffff',
+      '--c-yel-bg':'#2a4e7a','--c-yel-tx':'#ffffff',
+      '--c-pink-bg':'#163358','--c-pink-tx':'#ffffff'
     }
   },
-  'pastel-green': { label:'Pastel Green', tag:'Moderno', desc:'Verde pastel suave', icon:'🌿', primary:'#4CAF82', secondary:'#3d9e72', primaryMid:'#6ec49a',
+  'pastel-green': { label:'Pastel Green', tag:'Moderno', desc:'Verde pastel suave', icon:'🌿', primary:'#1a6640', secondary:'#138a52', primaryMid:'#2d8a5e',
     vars:{
-      '--a1':'#4CAF82','--a2':'#3d9e72','--a3':'#4CAF82','--a4':'#d48a6e','--a5':'#b8a048',
-      '--a1m':'#6ec49a','--a3m':'#6ec49a',
-      '--tx':'#1a2e26','--tl':'#3a5248','--tll':'#6a8078',
-      '--bg':'#f3faf6','--sf':'rgba(255,255,255,.95)','--sd':'rgba(76,175,130,.13)','--sl':'rgba(255,255,255,.98)',
-      '--app-bg':'#ffffff',
-      '--nav-active':'linear-gradient(135deg,#4CAF82,#3d9e72)','--fab-bg':'linear-gradient(135deg,#4CAF82,#3d9e72)',
-      '--c-green-bg':'#d4f0e2','--c-green-tx':'#1a5038',
-      '--c-blue-bg':'#d4eaf5','--c-blue-tx':'#1a4060',
-      '--c-peach-bg':'#f5e0d0','--c-peach-tx':'#6a3020',
-      '--c-lav-bg':'#e0d8f0','--c-lav-tx':'#3a2868',
-      '--c-yel-bg':'#f2eccc','--c-yel-tx':'#5a4810',
-      '--c-pink-bg':'#f5d8e8','--c-pink-tx':'#6a1848'
+      '--a1':'#1a6640','--a2':'#138a52','--a3':'#0fa864','--a4':'#c07030','--a5':'#a09020',
+      '--a1m':'#2d8a5e','--a3m':'#28b870',
+      '--tx':'#0d2a1a','--tl':'#2a5038','--tll':'#5a8068',
+      '--bg':'#d0eedd','--sf':'rgba(255,255,255,.82)','--sd':'rgba(26,102,64,.18)','--sl':'rgba(255,255,255,.95)',
+      '--app-bg':'linear-gradient(160deg,#c4e8d4 0%,#d4f0e0 100%)',
+      '--nav-active':'linear-gradient(135deg,#1a6640,#138a52)','--fab-bg':'linear-gradient(135deg,#1a6640,#138a52)',
+      '--c-green-bg':'#1a6640','--c-green-tx':'#ffffff',
+      '--c-blue-bg':'#138a52','--c-blue-tx':'#ffffff',
+      '--c-peach-bg':'#0f7044','--c-peach-tx':'#ffffff',
+      '--c-lav-bg':'#1e5c38','--c-lav-tx':'#ffffff',
+      '--c-yel-bg':'#257a4a','--c-yel-tx':'#ffffff',
+      '--c-pink-bg':'#126038','--c-pink-tx':'#ffffff'
     }
   },
-  'soft-blue': { label:'Soft Blue', tag:'Tecnológico', desc:'Azul claro moderno', icon:'💠', primary:'#3B82F6', secondary:'#2563EB', primaryMid:'#60a5fa',
+  'soft-blue': { label:'Soft Blue', tag:'Tecnológico', desc:'Azul claro moderno', icon:'💠', primary:'#1d4ed8', secondary:'#1e40af', primaryMid:'#3b82f6',
     vars:{
-      '--a1':'#3B82F6','--a2':'#2563EB','--a3':'#0EA5E9','--a4':'#f97316','--a5':'#eab308',
-      '--a1m':'#60a5fa','--a3m':'#38bdf8',
-      '--tx':'#0f172a','--tl':'#334155','--tll':'#64748b',
-      '--bg':'#f0f5ff','--sf':'rgba(255,255,255,.95)','--sd':'rgba(59,130,246,.12)','--sl':'rgba(255,255,255,.98)',
-      '--app-bg':'#ffffff',
-      '--nav-active':'linear-gradient(135deg,#3B82F6,#2563EB)','--fab-bg':'linear-gradient(135deg,#3B82F6,#2563EB)',
-      '--c-green-bg':'#d0f4e8','--c-green-tx':'#1a5040',
-      '--c-blue-bg':'#dbeafe','--c-blue-tx':'#1e40af',
-      '--c-peach-bg':'#ffe4d0','--c-peach-tx':'#7c3520',
-      '--c-lav-bg':'#ede9fe','--c-lav-tx':'#4c1d95',
-      '--c-yel-bg':'#fef9c3','--c-yel-tx':'#713f12',
-      '--c-pink-bg':'#fce7f3','--c-pink-tx':'#831843'
+      '--a1':'#1d4ed8','--a2':'#1e40af','--a3':'#0369a1','--a4':'#c2410c','--a5':'#a16207',
+      '--a1m':'#3b82f6','--a3m':'#0ea5e9',
+      '--tx':'#0f172a','--tl':'#1e3a5f','--tll':'#4a6a8a',
+      '--bg':'#d0dff8','--sf':'rgba(255,255,255,.82)','--sd':'rgba(29,78,216,.18)','--sl':'rgba(255,255,255,.95)',
+      '--app-bg':'linear-gradient(160deg,#c4d8f8 0%,#d0e4ff 100%)',
+      '--nav-active':'linear-gradient(135deg,#1d4ed8,#1e40af)','--fab-bg':'linear-gradient(135deg,#1d4ed8,#1e40af)',
+      '--c-green-bg':'#0f4f8a','--c-green-tx':'#ffffff',
+      '--c-blue-bg':'#1d4ed8','--c-blue-tx':'#ffffff',
+      '--c-peach-bg':'#1e40af','--c-peach-tx':'#ffffff',
+      '--c-lav-bg':'#1e3a9a','--c-lav-tx':'#ffffff',
+      '--c-yel-bg':'#1550c0','--c-yel-tx':'#ffffff',
+      '--c-pink-bg':'#163898','--c-pink-tx':'#ffffff'
     }
   },
-  'elegant-gray': { label:'Elegant Gray', tag:'Premium', desc:'Gris refinado y sobrio', icon:'🩶', primary:'#4B5563', secondary:'#1F2937', primaryMid:'#6B7280',
+  'elegant-gray': { label:'Elegant Gray', tag:'Premium', desc:'Gris refinado y sobrio', icon:'🩶', primary:'#374151', secondary:'#1F2937', primaryMid:'#4B5563',
     vars:{
-      '--a1':'#4B5563','--a2':'#1F2937','--a3':'#6B7280','--a4':'#92776a','--a5':'#8b7e60',
-      '--a1m':'#6B7280','--a3m':'#9CA3AF',
-      '--tx':'#111827','--tl':'#374151','--tll':'#6B7280',
-      '--bg':'#f3f4f6','--sf':'rgba(255,255,255,.95)','--sd':'rgba(75,85,99,.12)','--sl':'rgba(255,255,255,.98)',
-      '--app-bg':'#ffffff',
-      '--nav-active':'linear-gradient(135deg,#4B5563,#1F2937)','--fab-bg':'linear-gradient(135deg,#4B5563,#1F2937)',
-      '--c-green-bg':'#d9f0e4','--c-green-tx':'#1a5038',
-      '--c-blue-bg':'#dce8f0','--c-blue-tx':'#1a3850',
-      '--c-peach-bg':'#eadfd8','--c-peach-tx':'#5a3828',
-      '--c-lav-bg':'#e4e0ec','--c-lav-tx':'#3a3058',
-      '--c-yel-bg':'#eeeadc','--c-yel-tx':'#48421a',
-      '--c-pink-bg':'#ecdae4','--c-pink-tx':'#501830'
+      '--a1':'#374151','--a2':'#1F2937','--a3':'#4B5563','--a4':'#78665a','--a5':'#6b6248',
+      '--a1m':'#4B5563','--a3m':'#6B7280',
+      '--tx':'#111827','--tl':'#2d3748','--tll':'#5a6478',
+      '--bg':'#d8dce4','--sf':'rgba(255,255,255,.82)','--sd':'rgba(55,65,81,.18)','--sl':'rgba(255,255,255,.95)',
+      '--app-bg':'linear-gradient(160deg,#cdd2da 0%,#d8dce4 100%)',
+      '--nav-active':'linear-gradient(135deg,#374151,#1F2937)','--fab-bg':'linear-gradient(135deg,#374151,#1F2937)',
+      '--c-green-bg':'#1f2a20','--c-green-tx':'#ffffff',
+      '--c-blue-bg':'#374151','--c-blue-tx':'#ffffff',
+      '--c-peach-bg':'#2d3748','--c-peach-tx':'#ffffff',
+      '--c-lav-bg':'#1F2937','--c-lav-tx':'#ffffff',
+      '--c-yel-bg':'#3a4555','--c-yel-tx':'#ffffff',
+      '--c-pink-bg':'#252f3f','--c-pink-tx':'#ffffff'
     }
   }
 };
@@ -3820,6 +3834,8 @@ function applyTheme(k) {
   _activeTheme = k;
   localStorage.setItem('abg-theme', k);
   showToast('Tema: ' + t.label + ' aplicado ✓');
+  var ttl = document.getElementById('m-ttl');
+  if (ttl && ttl.textContent === 'Tema y Colores') setTimeout(openThemeModal, 60);
 }
 
 function openThemeModal() {
@@ -3893,10 +3909,25 @@ async function clearAll() {
 }
 
 // ── IMPRIMIR FACTURA ──────────────────────────────────────
+function printOvShow(html) {
+  var ov = document.getElementById('print-ov');
+  var fr = document.getElementById('print-frame');
+  ov.style.display = 'flex';
+  fr.srcdoc = html;
+}
+function printOvClose() {
+  var ov = document.getElementById('print-ov');
+  var fr = document.getElementById('print-frame');
+  ov.style.display = 'none';
+  fr.srcdoc = '';
+}
+function printOvPrint() {
+  var fr = document.getElementById('print-frame');
+  try { fr.contentWindow.print(); } catch(e) { window.print(); }
+}
+
 async function printInvoice(id) {
   var inv = await GO('invoices', id); if (!inv) return;
-  // Confirmación antes de abrir la vista de impresión
-  if (!confirm('¿Generar vista de impresión para la factura ' + (inv.number || id) + '?\n\nSe abrirá una nueva página donde podrás imprimir o guardar como PDF.')) return;
   var t   = calcInvTotals(inv);
   var stM = { paid:'PAGADO', pending:'PENDIENTE', overdue:'VENCIDO' };
   var stC = { paid:'#1a8050', pending:'#9a6010', overdue:'#b03030' };
@@ -3961,16 +3992,8 @@ async function printInvoice(id) {
     '<div class="footer"><div class="fc">PETHUNGRY S.A. · Ciudad de Panamá<br>ab.capitalfam@gmail.com<br><span class="rb">RUC: 155761385-2-2025 DV2</span></div>' +
     '<div class="fn">Gracias por su confianza<br>' + emitDate + '</div></div></div></body></html>';
 
-  var blob = new Blob([html], { type: 'text/html' });
-  var url  = URL.createObjectURL(blob);
-  var win  = window.open(url, '_blank');
-  if (!win) {
-    var a = document.createElement('a'); a.href = url; a.target = '_blank';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 3000);
-  } else {
-    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-  }
+  closeM();
+  printOvShow(html);
 }
 
 // ── LISTENERS EN TIEMPO REAL ──────────────────────────────
