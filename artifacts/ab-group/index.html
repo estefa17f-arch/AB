@@ -3748,18 +3748,18 @@ var THEMES = {
   },
   navy: { label:'Navy Corp', tag:'Corporativo', desc:'Azul marino profundo', icon:'🏢', primary:'#1B3A5C', secondary:'#2e5f8a', primaryMid:'#2e5f8a',
     vars:{
-      '--a1':'#1B3A5C','--a2':'#2e5f8a','--a3':'#2d7d9a','--a4':'#b06a3a','--a5':'#8a7535',
-      '--a1m':'#2e5f8a','--a3m':'#4a98b4',
+      '--a1':'#1B3A5C','--a2':'#2e5f8a','--a3':'#3b7dbf','--a4':'#b06a3a','--a5':'#7a8a9a',
+      '--a1m':'#2e5f8a','--a3m':'#5a9fd4',
       '--tx':'#1a2636','--tl':'#3d5066','--tll':'#7a90a8',
-      '--bg':'#d8e8f4','--sf':'rgba(255,255,255,.82)','--sd':'rgba(27,58,92,.18)','--sl':'rgba(255,255,255,.95)',
-      '--app-bg':'linear-gradient(160deg,#c8dff0 0%,#d5e8f5 100%)',
+      '--bg':'#f2f5f8','--sf':'rgba(255,255,255,.98)','--sd':'rgba(27,58,92,.10)','--sl':'rgba(255,255,255,.99)',
+      '--app-bg':'#ffffff',
       '--nav-active':'linear-gradient(135deg,#1B3A5C,#2e5f8a)','--fab-bg':'linear-gradient(135deg,#1B3A5C,#2e5f8a)',
-      '--c-green-bg':'#1a4a36','--c-green-tx':'#ffffff',
-      '--c-blue-bg':'#1B3A5C','--c-blue-tx':'#ffffff',
-      '--c-peach-bg':'#2e5f8a','--c-peach-tx':'#ffffff',
-      '--c-lav-bg':'#1e3d6e','--c-lav-tx':'#ffffff',
-      '--c-yel-bg':'#2a4e7a','--c-yel-tx':'#ffffff',
-      '--c-pink-bg':'#163358','--c-pink-tx':'#ffffff'
+      '--c-green-bg':'#1B3A5C','--c-green-tx':'#ffffff',
+      '--c-blue-bg':'#1e4d8c','--c-blue-tx':'#ffffff',
+      '--c-peach-bg':'#2e6da4','--c-peach-tx':'#ffffff',
+      '--c-lav-bg':'#4a5568','--c-lav-tx':'#ffffff',
+      '--c-yel-bg':'#2c4e72','--c-yel-tx':'#ffffff',
+      '--c-pink-bg':'#374860','--c-pink-tx':'#ffffff'
     }
   },
   'pastel-green': { label:'Pastel Green', tag:'Moderno', desc:'Verde pastel suave', icon:'🌿', primary:'#1a6640', secondary:'#138a52', primaryMid:'#2d8a5e',
@@ -3944,10 +3944,7 @@ async function printInvoice(id) {
 
   var html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Factura ' + esc(inv.number) + '</title>' +
     '<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">' +
-    '<style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:"DM Sans",sans-serif;background:#f0f4f8;}' +
-    '.pbar{width:100%;padding:10px 14px;display:flex;gap:8px;background:#f0f4f8;position:sticky;top:0;z-index:10;}' +
-    '.pb1{flex:1;padding:11px 8px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#1a3a5c,#0f6e5e);color:#fff;font-family:"DM Sans",sans-serif;}' +
-    '.pb2{flex:1;padding:11px 8px;border:1.5px solid rgba(26,58,92,.2);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;background:#fff;font-family:"DM Sans",sans-serif;}' +
+    '<style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:"DM Sans",sans-serif;background:#f0f4f8;padding:16px 0;}' +
     '.sheet{background:#fff;max-width:860px;width:100%;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.10);}' +
     '.inv-hdr{background:linear-gradient(135deg,#1a3a5c,#0f6e5e);color:#fff;padding:22px 18px 18px;}' +
     '.ht{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}' +
@@ -3973,8 +3970,7 @@ async function printInvoice(id) {
     '.footer{background:#f8fafc;border-top:1.5px solid #e8edf3;padding:14px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;}' +
     '.fc{font-size:10px;color:#94a3b8;line-height:1.7;}.fn{font-size:10px;color:#94a3b8;text-align:right;}' +
     '.rb{display:inline-block;margin-top:4px;padding:2px 8px;background:#e8edf3;border-radius:6px;font-size:9px;font-weight:700;color:#1a2636;}' +
-    '@media print{.pbar{display:none;}body{background:#fff;}.sheet{box-shadow:none;border-radius:0;}}</style></head><body>' +
-    '<div class="pbar"><button class="pb1" onclick="window.print()">🖨️ Imprimir / PDF</button><button class="pb2" onclick="window.close()">✕ Cerrar</button></div>' +
+    '@media print{body{background:#fff;padding:0;}.sheet{box-shadow:none;border-radius:0;}}</style></head><body>' +
     '<div class="sheet"><div class="inv-hdr"><div class="ht">' +
       '<div><div class="cn">PETHUNGRY S.A.</div><div class="cs">Ciudad de Panamá · República de Panamá</div><div class="ci">ab.capitalfam@gmail.com<br>65-77-0502 · 66-84-5895</div></div>' +
       '<div class="bb"><div class="bl">Factura</div><div class="bn">' + esc(inv.number) + '</div><span class="bs">' + stM[inv.status] + '</span></div>' +
