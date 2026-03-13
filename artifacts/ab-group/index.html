@@ -204,6 +204,12 @@ body {
   padding-bottom:calc(8px + env(safe-area-inset-bottom));
   z-index:50; background:transparent;
 }
+.bnav::after {
+  content:''; position:absolute; bottom:0; left:0; right:0;
+  height:env(safe-area-inset-bottom);
+  background:var(--bg, #edf2f7);
+  z-index:-1;
+}
 .ninner {
   background:rgba(255,255,255,.88); backdrop-filter:blur(22px);
   border:1px solid rgba(255,255,255,.95); border-radius:28px;
