@@ -804,6 +804,11 @@ body {
   .hdr-fab   { display:flex!important; }
   .sp        { padding-bottom:40px; }
   .pd-sp     { padding-bottom:40px; }
+  /* Calendario en desktop: limitar ancho para que las celdas no sean gigantes */
+  .cnav      { max-width:460px; margin-left:auto; margin-right:auto; }
+  .cdh       { max-width:460px; margin-left:auto; margin-right:auto; }
+  .cgrid     { max-width:460px; margin-left:auto; margin-right:auto; gap:4px; }
+  .cday      { aspect-ratio:unset; height:44px; }
 }
 </style>
 
@@ -863,20 +868,18 @@ body {
       <button class="tab"    onclick="setCalView('week',this)">Semana</button>
       <button class="tab"    onclick="setCalView('day',this)">Día</button>
     </div>
-    <!-- cabecera fija del mes (número de día / nombre día) -->
-    <div class="cnav">
-      <button class="cnb" onclick="chMon(-1)">‹</button>
-      <span class="cml" id="cal-lbl"></span>
-      <button class="cnb" onclick="chMon(1)">›</button>
-    </div>
-    <div class="cdh">
-      <span>Do</span><span>Lu</span><span>Ma</span>
-      <span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span>
-    </div>
-    <div class="cgrid" id="cal-g"></div>
-
-    <!-- vista MES -->
+    <!-- vista MES: todo el contenido (nav + grilla + eventos) es scrollable -->
     <div id="cal-month-view" class="sp" style="padding-top:4px;">
+      <div class="cnav">
+        <button class="cnb" onclick="chMon(-1)">‹</button>
+        <span class="cml" id="cal-lbl"></span>
+        <button class="cnb" onclick="chMon(1)">›</button>
+      </div>
+      <div class="cdh">
+        <span>Do</span><span>Lu</span><span>Ma</span>
+        <span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span>
+      </div>
+      <div class="cgrid" id="cal-g"></div>
       <div class="seclb">Eventos del Día</div>
       <div id="day-evs"></div>
     </div>
@@ -1956,13 +1959,23 @@ function lbDownload() {
 
 function lbPrint() {
   if (!LB_DATA) return;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   if (LB_DATA.type === 'img') {
     var w = window.open('', '_blank');
     if (w) {
-      w.document.write('<!DOCTYPE html><html><body style="margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#000;">' +
-        '<img src="' + LB_DATA.dataUrl + '" style="max-width:100%;max-height:100vh;" onload="window.print()"></body></html>');
+      w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' +
+        'body{margin:0;display:flex;flex-direction:column;align-items:center;min-height:100vh;background:#000;}' +
+        '.pbar{width:100%;padding:10px 14px;display:flex;gap:8px;background:#1a1a1a;position:sticky;top:0;z-index:10;}' +
+        '.pb1{flex:1;padding:11px 8px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;background:#fff;color:#1a2636;}' +
+        '.pb2{padding:11px 8px;border:1.5px solid rgba(255,255,255,.3);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:#fff;}' +
+        'img{max-width:100%;object-fit:contain;}' +
+        '@media print{.pbar{display:none;}body{background:#fff;display:block;}}</style></head>' +
+        '<body><div class="pbar"><button class="pb1" onclick="window.print()">🖨️ Imprimir / PDF</button>' +
+        '<button class="pb2" onclick="window.close()">✕ Cerrar</button></div>' +
+        '<img src="' + LB_DATA.dataUrl + '"></body></html>');
       w.document.close();
-    } else lbDownload();
+      if (!isIOS) setTimeout(function () { try { w.print(); } catch (e) {} }, 800);
+    } else { lbDownload(); }
   } else if (LB_DATA.type === 'pdf') {
     try {
       var blobUrl = LB_DATA._blobUrl;
@@ -1972,9 +1985,14 @@ function lbPrint() {
         while (n--) u8[n] = bstr.charCodeAt(n);
         blobUrl = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' }));
       }
-      var w2 = window.open(blobUrl, '_blank');
-      if (w2) setTimeout(function () { try { w2.print(); } catch (e) {} }, 1200);
-      setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 15000);
+      if (isIOS) {
+        // En iOS, abrir el PDF directamente (usar opción Compartir → Imprimir)
+        window.open(blobUrl, '_blank');
+      } else {
+        var w2 = window.open(blobUrl, '_blank');
+        if (w2) setTimeout(function () { try { w2.print(); } catch (e) {} }, 1200);
+      }
+      setTimeout(function () { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 30000);
     } catch (e) { lbDownload(); }
   } else {
     showToast('Descarga el archivo para imprimir'); lbDownload();
@@ -3760,6 +3778,8 @@ async function clearAll() {
 // ── IMPRIMIR FACTURA ──────────────────────────────────────
 async function printInvoice(id) {
   var inv = await GO('invoices', id); if (!inv) return;
+  // Confirmación antes de abrir la vista de impresión
+  if (!confirm('¿Generar vista de impresión para la factura ' + (inv.number || id) + '?\n\nSe abrirá una nueva página donde podrás imprimir o guardar como PDF.')) return;
   var t   = calcInvTotals(inv);
   var stM = { paid:'PAGADO', pending:'PENDIENTE', overdue:'VENCIDO' };
   var stC = { paid:'#1a8050', pending:'#9a6010', overdue:'#b03030' };
